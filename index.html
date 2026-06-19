@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ТСЖ — Личный кабинет</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  :root{
+    --brick:#9c4a3a;
+    --brick-dark:#7a3a2d;
+    --cream:#f6f1e7;
+    --ink:#2b2420;
+    --paper:#fffdf8;
+    --line:#d9cdb8;
+    --green:#3f6b4f;
+    --gold:#c08a3e;
+    --red:#a83232;
+    --shadow:0 2px 10px rgba(43,36,32,.08);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Georgia','Times New Roman',serif;
+    background:var(--cream);
+    color:var(--ink);
+  }
+  header{
+    background:var(--brick);
+    color:#fff;
+    padding:18px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+    box-shadow:var(--shadow);
+  }
+  header h1{margin:0;font-size:1.3rem;letter-spacing:.5px;font-weight:700;}
+  header .addr{font-size:.85rem;opacity:.9;font-style:italic;}
+  header .who{display:flex;align-items:center;gap:10px;font-size:.82rem;}
+  header .who b{font-weight:700;}
+  nav{display:flex;flex-wrap:wrap;background:var(--brick-dark);border-bottom:3px solid var(--gold);}
+  nav button{
+    flex:1 1 auto;min-width:110px;background:none;border:none;color:#f1e6d8;
+    padding:12px 8px;font-family:inherit;font-size:.85rem;cursor:pointer;
+    border-right:1px solid rgba(255,255,255,.1);transition:background .15s;
+  }
+  nav button:hover{background:rgba(255,255,255,.08);}
+  nav button.active{background:var(--cream);color:var(--brick-dark);font-weight:700;}
+  .notif-badge{
+    display:inline-block;background:var(--red);color:#fff;font-size:.7rem;font-weight:700;
+    border-radius:10px;padding:1px 6px;margin-left:4px;vertical-align:middle;
+  }
+  main{max-width:920px;margin:0 auto;padding:20px 16px 60px;}
+  .panel{display:none;animation:fade .25s ease;}
+  .panel.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow);}
+  .card h2{margin:0 0 14px;font-size:1.05rem;color:var(--brick-dark);border-bottom:2px solid var(--line);padding-bottom:8px;}
+  .card h3{margin:16px 0 8px;font-size:.95rem;color:var(--brick-dark);}
+  label{display:block;font-size:.78rem;color:#6b6258;margin:10px 0 4px;}
+  input, select, textarea{
+    width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:4px;
+    font-family:inherit;font-size:.92rem;background:#fff;color:var(--ink);
+  }
+  textarea{resize:vertical;min-height:70px;}
+  .row{display:flex;gap:10px;flex-wrap:wrap;}
+  .row > div{flex:1 1 140px;}
+  .btn{
+    display:inline-block;background:var(--brick);color:#fff;border:none;
+    padding:10px 18px;border-radius:4px;font-family:inherit;font-size:.88rem;cursor:pointer;margin-top:12px;
+  }
+  .btn:hover{background:var(--brick-dark);}
+  .btn.secondary{background:var(--green);}
+  .btn.danger{background:var(--red);}
+  .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);}
+  .btn.small{padding:5px 10px;font-size:.78rem;margin:0;}
+
+  table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.88rem;}
+  th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;}
+  th{color:#6b6258;font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.4px;}
+  tr:hover td{background:#fbf7ee;}
+
+  .resident-list{display:flex;flex-direction:column;gap:8px;}
+  .resident-item{
+    border:1px solid var(--line);border-radius:5px;padding:10px 14px;
+    display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fffefb;cursor:pointer;
+  }
+  .resident-item:hover{border-color:var(--gold);}
+  .resident-item .meta{font-size:.8rem;color:#6b6258;}
+  .debt-badge{font-weight:700;padding:3px 9px;border-radius:20px;font-size:.8rem;white-space:nowrap;}
+  .debt-badge.zero{background:#e3efe6;color:var(--green);}
+  .debt-badge.has{background:#f6e2e0;color:var(--red);}
+
+  .news-item, .ann-item{border-bottom:1px solid var(--line);padding:12px 0;}
+  .news-item:last-child, .ann-item:last-child{border-bottom:none;}
+  .news-item .date, .ann-item .date{font-size:.75rem;color:var(--gold);font-weight:700;letter-spacing:.5px;}
+  .news-item h4, .ann-item h4{margin:4px 0;font-size:1rem;}
+  .ann-item.urgent{background:#fdf6e3;border-left:3px solid var(--gold);padding-left:12px;margin-bottom:6px;border-radius:0 4px 4px 0;}
+  .ann-item .author{font-size:.75rem;color:#9a8f80;}
+
+  .staff-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.9rem;}
+  .staff-row:last-child{border-bottom:none;}
+  .staff-row .role{color:#6b6258;font-size:.78rem;}
+
+  .empty{color:#9a8f80;font-style:italic;font-size:.88rem;padding:10px 0;}
+
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(43,36,32,.5);align-items:center;justify-content:center;padding:16px;z-index:50;}
+  .modal-bg.active{display:flex;}
+  .modal{background:var(--paper);border-radius:6px;max-width:480px;width:100%;max-height:88vh;overflow-y:auto;padding:20px;}
+  .modal h3{margin-top:0;color:var(--brick-dark);}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;}
+  .close-x{float:right;cursor:pointer;font-size:1.2rem;color:#9a8f80;line-height:1;}
+  .summary-line{display:flex;justify-content:space-between;padding:6px 0;font-size:.9rem;border-bottom:1px solid var(--line);}
+  .summary-line:last-child{border:none;font-weight:700;}
+  footer{text-align:center;padding:20px;color:#9a8f80;font-size:.78rem;}
+
+  /* LOGIN SCREEN */
+  #loginScreen{
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,var(--brick) 0%, var(--brick-dark) 100%);
+    padding:20px;
+  }
+  .login-card{
+    background:var(--paper);border-radius:8px;max-width:400px;width:100%;
+    padding:28px 26px;box-shadow:0 10px 30px rgba(0,0,0,.25);
+  }
+  .login-card h1{margin:0 0 4px;font-size:1.35rem;color:var(--brick-dark);}
+  .login-card .sub{font-size:.85rem;color:#6b6258;margin-bottom:18px;}
+  .login-tabs{display:flex;gap:8px;margin-bottom:16px;}
+  .login-tabs button{
+    flex:1;padding:9px;border:1px solid var(--line);background:#fff;border-radius:5px;
+    font-family:inherit;font-size:.85rem;cursor:pointer;color:#6b6258;
+  }
+  .login-tabs button.active{background:var(--brick);color:#fff;border-color:var(--brick);font-weight:700;}
+  .login-error{color:var(--red);font-size:.82rem;margin-top:8px;min-height:1.2em;}
+  .qr-box{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:14px;padding:14px;background:#fbf7ee;border-radius:6px;}
+  .qr-box img, .qr-box canvas{background:#fff;padding:6px;border-radius:4px;}
+  .readonly-note{font-size:.78rem;color:#9a8f80;font-style:italic;margin-bottom:10px;}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN SCREEN ============ -->
+<div id="loginScreen">
+  <div class="login-card">
+    <h1>ТСЖ «Домовой совет»</h1>
+    <div class="sub">Войдите, чтобы продолжить</div>
+    <div class="login-tabs">
+      <button id="tabResidentLogin" class="active" onclick="switchLoginTab('resident')">Я жилец</button>
+      <button id="tabAdminLogin" onclick="switchLoginTab('admin')">Я администратор</button>
+    </div>
+
+    <div id="residentLoginForm">
+      <label>Номер квартиры</label>
+      <input id="loginApt" type="number" min="1" placeholder="например, 14">
+      <label>Телефон</label>
+      <input id="loginPhone" placeholder="как указан у администратора">
+      <button class="btn" style="width:100%" onclick="doResidentLogin()">Войти</button>
+    </div>
+
+    <div id="adminLoginForm" style="display:none">
+      <label>Пароль администратора</label>
+      <input id="loginAdminPass" type="password" placeholder="••••••">
+      <button class="btn" style="width:100%" onclick="doAdminLogin()">Войти</button>
+    </div>
+
+    <div class="login-error" id="loginError"></div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" style="display:none">
+
+<header>
+  <div>
+    <h1>ТСЖ «Домовой совет»</h1>
+    <div class="addr" id="houseAddrLabel">Адрес дома не указан</div>
+  </div>
+  <div class="who">
+    <span id="whoLabel"><b>—</b></span>
+    <button class="btn small" id="houseSettingsBtn" onclick="openModal('houseModal')" style="display:none">Настройки дома</button>
+    <button class="btn ghost small" onclick="logout()">Выйти</button>
+  </div>
+</header>
+
+<nav id="tabs">
+  <button data-tab="residents" class="active">Жильцы</button>
+  <button data-tab="payments">Оплата</button>
+  <button data-tab="cashbox">Касса</button>
+  <button data-tab="news">Новости <span class="notif-badge" id="newsBadge" style="display:none"></span></button>
+  <button data-tab="charter">Устав</button>
+  <button data-tab="plot">Участок</button>
+  <button data-tab="board">Объявления <span class="notif-badge" id="boardBadge" style="display:none"></span></button>
+  <button data-tab="certs">Справки</button>
+</nav>
+
+<main>
+
+  <!-- ЖИЛЬЦЫ -->
+  <section class="panel active" id="panel-residents">
+    <div class="card">
+      <h2>Жильцы дома</h2>
+      <div id="resAdminNote" class="readonly-note" style="display:none">Вы видите только свою квартиру.</div>
+      <div id="residentList" class="resident-list"></div>
+      <button class="btn admin-only" onclick="openResidentModal()">+ Добавить жильца</button>
+    </div>
+  </section>
+
+  <!-- ОПЛАТА -->
+  <section class="panel" id="panel-payments">
+    <div class="card admin-only">
+      <h2>Выставить счёт всем жильцам</h2>
+      <div class="readonly-note">Создаётся одинаковый взнос для всех квартир дома (например, уборка подъезда). Каждому жильцу долг увеличится на эту сумму.</div>
+      <label>Назначение</label>
+      <input id="bulkComment" placeholder="Уборка подъезда — июль">
+      <label>Сумма с каждой квартиры (сом)</label>
+      <input id="bulkAmount" type="number" step="0.01">
+      <button class="btn" onclick="applyBulkInvoice()">Начислить всем</button>
+    </div>
+
+    <div class="card">
+      <h2>Долги по дому</h2>
+      <div class="readonly-note" id="debtListNote"></div>
+      <div id="debtList"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="payDetailsTitle">Мой долг и история оплат</h2>
+      <div class="admin-only">
+        <label>Выберите квартиру</label>
+        <select id="paySelect" onchange="renderPayments()"></select>
+      </div>
+      <div id="payDetails"></div>
+    </div>
+  </section>
+
+  <!-- КАССА -->
+  <section class="panel" id="panel-cashbox">
+    <div class="card">
+      <h2>Касса ТСЖ</h2>
+      <div class="summary-line"><span>Приход (все оплаты жильцов)</span><span id="cashIncome">0 сом</span></div>
+      <div class="summary-line"><span>Расход (зарплаты и прочее)</span><span id="cashExpense">0 сом</span></div>
+      <div class="summary-line"><span>Остаток в кассе</span><span id="cashBalance">0 сом</span></div>
+    </div>
+
+    <div class="card admin-only">
+      <h3>Добавить расход</h3>
+      <label>Статья расхода</label>
+      <input id="expTitle" placeholder="зарплата дворника / ремонт лифта...">
+      <label>Сумма (сом)</label>
+      <input id="expAmount" type="number" step="0.01">
+      <label>Дата</label>
+      <input id="expDate" type="date">
+      <button class="btn" onclick="addExpense()">Добавить расход</button>
+      <h3>Список расходов</h3>
+      <table><thead><tr><th>Дата</th><th>Статья</th><th>Сумма</th><th></th></tr></thead><tbody id="expenseTableBody"></tbody></table>
+    </div>
+
+    <div class="card" id="expenseListReadonly" style="display:none">
+      <h3>Расходы</h3>
+      <table><thead><tr><th>Дата</th><th>Статья</th><th>Сумма</th></tr></thead><tbody id="expenseTableBodyReadonly"></tbody></table>
+    </div>
+  </section>
+
+  <!-- НОВОСТИ -->
+  <section class="panel" id="panel-news">
+    <div class="card">
+      <h2>Новости ТСЖ</h2>
+      <div id="newsList"></div>
+      <button class="btn admin-only" onclick="openModal('newsModal')">+ Добавить новость</button>
+    </div>
+  </section>
+
+  <!-- УСТАВ -->
+  <section class="panel" id="panel-charter">
+    <div class="card">
+      <h2>Устав и руководство ТСЖ</h2>
+      <h3>Председатель</h3>
+      <div id="chairmanBlock"></div>
+      <button class="btn small admin-only" onclick="openModal('chairmanModal')">Изменить</button>
+
+      <h3>Члены правления</h3>
+      <div id="boardMembersBlock"></div>
+      <button class="btn small admin-only" onclick="openMemberModal('board')">+ Добавить члена правления</button>
+
+      <h3>Сотрудники и зарплата</h3>
+      <div id="staffBlock"></div>
+      <button class="btn small admin-only" onclick="openMemberModal('staff')">+ Добавить сотрудника</button>
+
+      <h3>Текст устава</h3>
+      <div class="card" style="background:#fbf7ee;">
+        <div id="charterTextView" style="white-space:pre-wrap;font-size:.9rem;line-height:1.5;"></div>
+        <button class="btn small admin-only" onclick="openModal('charterTextModal')">Редактировать текст</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ГРАНИЦЫ ДОМОВОГО УЧАСТКА -->
+  <section class="panel" id="panel-plot">
+    <div class="card">
+      <h2>Границы домового участка</h2>
+      <div id="plotDescView" style="white-space:pre-wrap;font-size:.9rem;line-height:1.5;"></div>
+      <div id="plotImageView" style="margin-top:12px"></div>
+      <div class="admin-only" style="margin-top:12px">
+        <button class="btn small" onclick="openModal('plotTextModal')">Редактировать описание</button>
+        <button class="btn small secondary" onclick="document.getElementById('plotImageInput').click()">Загрузить план / схему</button>
+        <input type="file" id="plotImageInput" accept="image/*" style="display:none" onchange="uploadPlotImage(event)">
+      </div>
+    </div>
+  </section>
+
+  <!-- ДОСКА ОБЪЯВЛЕНИЙ -->
+  <section class="panel" id="panel-board">
+    <div class="card">
+      <h2>Доска объявлений</h2>
+      <div class="readonly-note">Жильцы могут публиковать свои объявления и удалять только свои.</div>
+      <div id="annList"></div>
+      <button class="btn" onclick="openModal('annModal')">+ Добавить объявление</button>
+    </div>
+  </section>
+
+  <!-- СПРАВКИ -->
+  <section class="panel" id="panel-certs">
+    <div class="card">
+      <h2>Заказ справок</h2>
+      <div class="readonly-note">Акт о залитии, справка о составе семьи, акт о фактическом проживании. Справки по форме о месте регистрации (паспорт, прописка, недвижимость) выдают только государственные органы — не ТСЖ.</div>
+      <button class="btn" onclick="openCertRequestModal()">+ Заказать справку</button>
+
+      <h3 style="margin-top:22px">Мои заявки</h3>
+      <div id="myCertList"></div>
+
+      <div class="admin-only">
+        <h3 style="margin-top:22px">Все заявки жильцов</h3>
+        <div id="allCertList"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>Данные хранятся локально в этом браузере.</footer>
+</div>
+
+<!-- MODAL: дом -->
+<div class="modal-bg" id="houseModal">
+  <div class="modal">
+    <span class="close-x" onclick="closeModal('houseModal')">✕</span>
+    <h3>Параметры дома</h3>
+    <label>Адрес дома</label>
+    <input id="houseAddr" placeholder="г. Бишкек, ул. ...">
+    <label>Количество подъездов</label>
+    <input id="houseEntrances" type="number" min="1" value="1">
+    <h3>Пароль администратора</h3>
+    <label>Новый пароль (оставьте пустым, чтобы не менять)</label>
+    <input id="houseAdminPass" type="password" placeholder="новый пароль">
+    <div class="modal-actions">
+      <button class="btn" onclick="saveHouse()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: жилец -->
+<div class="modal-bg" id="residentModal">
+  <div class="modal">
+    <span class="close-x" onclick="closeModal('residentModal')">✕</span>
+    <h3 id="residentModalTitle">Добавить жильца</h3>
+    <input type="hidden" id="residentId">
+    <div class="row">
+      <div><label>Подъезд</label><input id="rEntrance" type="number" min="1" value="1"></div>
+      <div><label>Квартира №</label><input id="rApt" type="number" min="1"></div>
+    </div>
+    <div class="row">
+      <div><label>Имя</label><input id="rFirst"></div>
+      <div><label>Фамилия</label><input id="rLast"></div>
+    </div>
+    <label>Телефон (используется как пароль для входа жильца)</label>
+    <input id="rPhone" placeholder="+996 ...">
+    <label>Текущий долг (сом)</label>
+    <input id="rDebt" type="number" step="0.01" value="0">
+    <div class="modal-actions">
+      <button class="btn danger" id="residentDeleteBtn" style="display:none" onclick="deleteResident()">Удалить</button>
+      <button class="btn" onclick="saveResident()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: добавить платёж -->
+<div class="modal-bg" id="paymentModal">
+  <div class="modal">
+    <span class="close-x" onclick="closeModal('paymentModal')">✕</span>
+    <h3>Добавить оплату</h3>
+    <input type="hidden" id="paymentResidentId">
+    <label>Дата</label>
+    <input id="pDate" type="date">
+    <label>Сумма (сом)</label>
+    <input id="pAmount" type="number" step="0.01">
+    <label>Комментарий</label>
+    <input id="pComment" placeholder="за июнь, наличными...">
+    <div class="modal-actions">
+      <button class="btn" onclick="savePayment()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: счёт / QR -->
+<div class="modal-bg" id="invoiceModal">
+  <div class="modal">
+    <span class="close-x" onclick="closeModal('invoiceModal')">✕</span>
+    <h3>Выставить счёт</h3>
+    <input type="hidden" id="invResidentId">
+    <div class="row">
+      <div><label>Квартира №</label><input id="invApt" readonly></div>
+      <div><label>Хозяин</label><input id="invOwner" readonly></div>
+    </div>
+    <label>За какие услуги (коммунальные платежи)</label>
+    <input id="invUtilitiesAmount" type="number" step="0.01" placeholder="сумма, сом">
+    <label>Уборка подъезда</label>
+    <input id="invCleaningAmount" type="number" step="0.01" placeholder="сумма, сом (если применимо)">
+    <label>Аренда сушилки</label>
+    <input id="invDryerAmount" type="number" step="0.01" placeholder="сумма, сом (если применимо)">
+    <label>Назначение / период</label>
+    <input id="invComment" placeholder="взнос за июль">
+    <div class="summary-line" style="margin-top:10px"><span>Итого к оплате</span><span id="invTotalLabel">0 сом</span></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="generateInvoiceQR()">Сформировать счёт и QR</button>
+    </div>
+    <div class="qr-box" id="invoiceQrBox" style="display:none">
+      <div id="invoiceQrCanvas"></div>
+      <div id="invoiceQrText" style="font-size:.8rem;color:#6b6258;text-align:center;"></div>
+      <button class="btn small" onclick="downloadInvoicePdf()">Скачать счёт PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: новость -->
+<div class="modal-bg" id="newsModal">
+  <div class="modal">
+    <span class="close-x" onclick="closeModal('newsModal')">✕</span>
+    <h3>Добавить новость</h3>
+    <label>Заголовок</label>
+    <input id="nTitle">
+    <label>Текст</label>
+    <textarea id="nText"></textarea>
+    <div class="modal-actions">
+      <button class="btn" onclick="saveNews()">Опубликовать</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: объявление -->
+<div class="modal-bg" id="annModal">
+  <div class="modal">
+    <span class="close-x" onclick="closeModal('annModal')">✕</span>
+    <h3>Добавить объявление</h3>
+    <label>Заголовок</label>
+    <input id="aTitle">
+    <label>Текст</label>
+    <textarea id="aText"></textarea>
+    <label class="admin-only" style="display:flex;align-items:center;gap:6px;">
+      <input type="checkbox" id="aUrgent" style="width:auto;">Важное / срочное
+    </label>
+    <div class="modal-actions">
+      <button class="btn" onclick="saveAnn()">Опубликовать</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: председатель -->
+<div class="modal-bg" id="chairmanModal">
+  <div class="modal">
+    <span class="close-x" onclick="closeModal('chairmanModal')">✕</span>
+    <h3>Председатель ТСЖ</h3>
+    <label>ФИО</label>
+    <input id="chName">
+    <label>Телефон</label>
+    <input id="chPhone">
+    <label>Зарплата (сом/мес)</label>
+    <input id="chSalary" type="number">
+    <div class="modal-actions">
+      <button class="btn" onclick="saveChairman()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: член правления / сотрудник -->
+<div class="modal-bg" id="memberModal">
+  <div class="modal">
+    <span class="close-x" onclick="closeModal('memberModal')">✕</span>
+    <h3 id="memberModalTitle">Добавить</h3>
+    <input type="hidden" id="memberType">
+    <input type="hidden" id="memberId">
+    <label>ФИО</label>
+    <input id="memName">
+    <label>Должность / роль</label>
+    <input id="memRole">
+    <label>Телефон</label>
+    <input id="memPhone">
+    <label id="memSalaryLabel">Зарплата (сом/мес)</label>
+    <input id="memSalary" type="number">
+    <div class="modal-actions">
+      <button class="btn danger" id="memberDeleteBtn" onclick="deleteMember()">Удалить</button>
+      <button class="btn" onclick="saveMember()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: текст устава -->
+<div class="modal-bg" id="charterTextModal">
+  <div class="modal">
+    <span class="close-x" onclick="closeModal('charterTextModal')">✕</span>
+    <h3>Текст устава</h3>
+    <textarea id="charterTextInput" style="min-height:220px;"></textarea>
+    <div class="modal-actions">
+      <button class="btn" onclick="saveCharterText()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: описание границ участка -->
+<div class="modal-bg" id="plotTextModal">
+  <div class="modal">
+    <span class="close-x" onclick="closeModal('plotTextModal')">✕</span>
+    <h3>Описание границ домового участка</h3>
+    <textarea id="plotTextInput" style="min-height:200px;" placeholder="кадастровый номер, площадь участка, описание смежных границ, реквизиты документа о праве на земельный участок..."></textarea>
+    <div class="modal-actions">
+      <button class="btn" onclick="savePlotText()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL: заявка на справку (резидент) -->
+<div class="modal-bg" id="certRequestModal">
+  <div class="modal">
+    <span class="close-x" onclick="closeModal('certRequestModal')">✕</span>
+    <h3>Заказать справку</h3>
+    <label>Тип справки</label>
+    <select id="certType" onchange="renderCertExtraFields()">
+      <option value="flood">Акт о залитии квартиры</option>
+      <option value="family">Справка о составе семьи</option>
+      <option value="residence">Акт о фактическом проживании</option>
+    </select>
+
+    <div id="certExtraFields"></div>
+
+    <label>Комментарий (необязательно)</label>
+    <textarea id="certComment" placeholder="дополнительные детали..."></textarea>
+
+    <div class="modal-actions">
+      <button class="btn" onclick="submitCertRequest()">Отправить заявку</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: генерация текста справки (админ) -->
+<div class="modal-bg" id="certGenerateModal">
+  <div class="modal" style="max-width:600px">
+    <span class="close-x" onclick="closeModal('certGenerateModal')">✕</span>
+    <h3>Справка — готовый текст</h3>
+    <input type="hidden" id="certGenId">
+    <textarea id="certGenText" style="min-height:280px; font-family:'Courier New',monospace; font-size:.85rem;"></textarea>
+    <div class="modal-actions">
+      <button class="btn secondary" onclick="copyCertText()">Скопировать текст</button>
+      <button class="btn" onclick="downloadCertPdf()">Скачать PDF</button>
+      <button class="btn" onclick="markCertIssued()">Отметить «выдана»</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+const STORAGE_KEY = 'tsj_data_v1';
+
+function defaultData(){
+  return {
+    house: { addr:'', entrances:1, adminPass:'admin123' },
+    residents: [],
+    news: [],
+    announcements: [],
+    chairman: { name:'', phone:'', salary:0 },
+    boardMembers: [],
+    staff: [],
+    certificates: [],
+    plot: { description: '', imageData: '' },
+    expenses: [],
+    charterText: 'Здесь можно разместить полный текст устава ТСЖ: цели, права и обязанности собственников, порядок управления общим имуществом, порядок созыва общего собрания и принятия решений.'
+  };
+}
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultData();
+    const parsed = JSON.parse(raw);
+    const merged = Object.assign(defaultData(), parsed);
+    merged.house = Object.assign(defaultData().house, parsed.house||{});
+    merged.plot = Object.assign(defaultData().plot, parsed.plot||{});
+    return merged;
+  }catch(e){
+    return defaultData();
+  }
+}
+
+let data = load();
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function fmtMoney(n){ return Number(n||0).toLocaleString('ru-RU', {minimumFractionDigits:0, maximumFractionDigits:2}) + ' сом'; }
+function fmtDate(d){ if(!d) return ''; const dt = new Date(d); if(isNaN(dt)) return d; return dt.toLocaleDateString('ru-RU'); }
+
+// ================= SESSION / LOGIN =================
+// session: { role:'admin' } or { role:'resident', residentId:'...' }
+let session = null;
+
+function switchLoginTab(which){
+  document.getElementById('tabResidentLogin').classList.toggle('active', which==='resident');
+  document.getElementById('tabAdminLogin').classList.toggle('active', which==='admin');
+  document.getElementById('residentLoginForm').style.display = which==='resident' ? 'block':'none';
+  document.getElementById('adminLoginForm').style.display = which==='admin' ? 'block':'none';
+  document.getElementById('loginError').textContent='';
+}
+
+function normPhone(p){
+  // оставляем только цифры, отбрасываем код страны различия (+996, 996, 0)
+  let digits = (p||'').replace(/\D/g,'');
+  // убираем код Кыргызстана в начале, если есть, чтобы +996700123456 и 0700123456 совпадали
+  digits = digits.replace(/^996/, '');
+  digits = digits.replace(/^0/, '');
+  return digits;
+}
+
+function doResidentLogin(){
+  const apt = parseInt(document.getElementById('loginApt').value);
+  const phone = normPhone(document.getElementById('loginPhone').value);
+  const err = document.getElementById('loginError');
+  if(!apt || !phone){ err.textContent='Введите номер квартиры и телефон.'; return; }
+  const r = data.residents.find(x=>x.apt===apt && normPhone(x.phone)===phone);
+  if(!r){
+    err.textContent = data.residents.length===0
+      ? 'В системе пока нет ни одного жильца. Попросите администратора добавить вашу квартиру.'
+      : 'Квартира с таким номером и телефоном не найдена. Уточните данные у администратора.';
+    return;
+  }
+  session = { role:'resident', residentId:r.id };
+  enterApp();
+}
+
+function doAdminLogin(){
+  const pass = document.getElementById('loginAdminPass').value;
+  const err = document.getElementById('loginError');
+  if(pass !== data.house.adminPass){ err.textContent='Неверный пароль.'; return; }
+  session = { role:'admin' };
+  enterApp();
+}
+
+function logout(){
+  session = null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginScreen').style.display='flex';
+  document.getElementById('loginApt').value='';
+  document.getElementById('loginPhone').value='';
+  document.getElementById('loginAdminPass').value='';
+  document.getElementById('loginError').textContent='';
+}
+
+function isAdmin(){ return session && session.role==='admin'; }
+
+function currentResident(){
+  if(!session || session.role!=='resident') return null;
+  return data.residents.find(x=>x.id===session.residentId) || null;
+}
+
+function enterApp(){
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.querySelectorAll('.admin-only').forEach(el=>{
+    el.style.display = isAdmin() ? '' : 'none';
+  });
+  document.getElementById('houseSettingsBtn').style.display = isAdmin() ? 'inline-block' : 'none';
+  if(isAdmin()){
+    document.getElementById('whoLabel').innerHTML = '<b>Администратор</b>';
+  }else{
+    const r = currentResident();
+    document.getElementById('whoLabel').innerHTML = r ? `<b>Кв. ${r.apt}</b> · ${(r.first||'')+' '+(r.last||'')}` : '<b>Жилец</b>';
+  }
+  document.getElementById('resAdminNote').style.display = isAdmin() ? 'none' : 'block';
+  document.getElementById('payDetailsTitle').textContent = isAdmin() ? 'Долг и история оплат выбранной квартиры' : 'Мой долг и история оплат';
+  renderAll();
+  // default tab depends on role
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelector('nav button[data-tab="residents"]').classList.add('active');
+  document.getElementById('panel-residents').classList.add('active');
+}
+
+// ---------- TABS ----------
+document.getElementById('tabs').addEventListener('click', e=>{
+  const btn = e.target.closest('button[data-tab]');
+  if(!btn) return;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  if(btn.dataset.tab==='payments') renderPayments();
+  if(btn.dataset.tab==='news') markNewsSeen();
+  if(btn.dataset.tab==='board') markAnnSeen();
+});
+
+// ---------- MODAL HELPERS ----------
+function openModal(id){
+  if(!isAdmin() && id!=='annModal'){ return; } // guard
+  document.getElementById(id).classList.add('active');
+  if(id==='houseModal'){
+    document.getElementById('houseAddr').value = data.house.addr;
+    document.getElementById('houseEntrances').value = data.house.entrances;
+    document.getElementById('houseAdminPass').value='';
+  }
+  if(id==='chairmanModal'){
+    document.getElementById('chName').value = data.chairman.name;
+    document.getElementById('chPhone').value = data.chairman.phone;
+    document.getElementById('chSalary').value = data.chairman.salary;
+  }
+  if(id==='charterTextModal'){
+    document.getElementById('charterTextInput').value = data.charterText;
+  }
+  if(id==='plotTextModal'){
+    document.getElementById('plotTextInput').value = data.plot.description;
+  }
+}
+function closeModal(id){ document.getElementById(id).classList.remove('active'); }
+
+// ---------- HOUSE ----------
+function saveHouse(){
+  data.house.addr = document.getElementById('houseAddr').value.trim();
+  data.house.entrances = parseInt(document.getElementById('houseEntrances').value)||1;
+  const newPass = document.getElementById('houseAdminPass').value;
+  if(newPass) data.house.adminPass = newPass;
+  save();
+  renderHouse();
+  closeModal('houseModal');
+}
+function renderHouse(){
+  document.getElementById('houseAddrLabel').textContent = data.house.addr
+    ? data.house.addr + ' · ' + data.house.entrances + ' подъезд(а)'
+    : 'Адрес дома не указан';
+}
+
+// ---------- RESIDENTS ----------
+function openResidentModal(id){
+  if(!isAdmin()) return;
+  document.getElementById('residentId').value = id||'';
+  const del = document.getElementById('residentDeleteBtn');
+  if(id){
+    const r = data.residents.find(x=>x.id===id);
+    document.getElementById('residentModalTitle').textContent = 'Редактировать жильца';
+    document.getElementById('rEntrance').value = r.entrance;
+    document.getElementById('rApt').value = r.apt;
+    document.getElementById('rFirst').value = r.first;
+    document.getElementById('rLast').value = r.last;
+    document.getElementById('rPhone').value = r.phone;
+    document.getElementById('rDebt').value = r.debt;
+    del.style.display='inline-block';
+  }else{
+    document.getElementById('residentModalTitle').textContent = 'Добавить жильца';
+    document.getElementById('rEntrance').value = 1;
+    document.getElementById('rApt').value='';
+    document.getElementById('rFirst').value='';
+    document.getElementById('rLast').value='';
+    document.getElementById('rPhone').value='';
+    document.getElementById('rDebt').value=0;
+    del.style.display='none';
+  }
+  document.getElementById('residentModal').classList.add('active');
+}
+
+function saveResident(){
+  if(!isAdmin()) return;
+  const id = document.getElementById('residentId').value;
+  const apt = parseInt(document.getElementById('rApt').value);
+  if(!apt){ alert('Укажите номер квартиры'); return; }
+  const payload = {
+    entrance: parseInt(document.getElementById('rEntrance').value)||1,
+    apt: apt,
+    first: document.getElementById('rFirst').value.trim(),
+    last: document.getElementById('rLast').value.trim(),
+    phone: document.getElementById('rPhone').value.trim(),
+    debt: parseFloat(document.getElementById('rDebt').value)||0
+  };
+  if(id){
+    const r = data.residents.find(x=>x.id===id);
+    Object.assign(r, payload);
+  }else{
+    payload.id = uid();
+    payload.payments = [];
+    data.residents.push(payload);
+  }
+  save();
+  renderResidents();
+  renderPaySelect();
+  closeModal('residentModal');
+}
+
+function deleteResident(){
+  if(!isAdmin()) return;
+  const id = document.getElementById('residentId').value;
+  if(!id) return;
+  if(!confirm('Удалить жильца и его историю платежей?')) return;
+  data.residents = data.residents.filter(x=>x.id!==id);
+  save();
+  renderResidents();
+  renderPaySelect();
+  closeModal('residentModal');
+}
+
+function renderResidents(){
+  const list = document.getElementById('residentList');
+  let items = data.residents;
+  if(!isAdmin()){
+    const r = currentResident();
+    items = r ? [r] : [];
+  }
+  if(items.length===0){
+    list.innerHTML = '<div class="empty">Жильцы пока не добавлены.</div>';
+    return;
+  }
+  const sorted = [...items].sort((a,b)=> a.entrance-b.entrance || a.apt-b.apt);
+  list.innerHTML = sorted.map(r=>{
+    const debtClass = r.debt>0 ? 'has' : 'zero';
+    const name = (r.first||'') + ' ' + (r.last||'');
+    const clickable = isAdmin() ? `onclick="openResidentModal('${r.id}')"` : '';
+    return `<div class="resident-item" ${clickable} style="${isAdmin()?'':'cursor:default'}">
+      <div>
+        <strong>Кв. ${r.apt}</strong> · подъезд ${r.entrance}<br>
+        <span class="meta">${name.trim()||'Имя не указано'} · ${r.phone||'тел. не указан'}</span>
+      </div>
+      <span class="debt-badge ${debtClass}">${fmtMoney(r.debt)}</span>
+    </div>`;
+  }).join('');
+}
+
+// ---------- PAYMENTS ----------
+function renderPaySelect(){
+  if(!isAdmin()) return;
+  const sel = document.getElementById('paySelect');
+  const sorted = [...data.residents].sort((a,b)=> a.entrance-b.entrance || a.apt-b.apt);
+  if(sorted.length===0){
+    sel.innerHTML = '<option value="">Нет жильцов</option>';
+    document.getElementById('payDetails').innerHTML='';
+    return;
+  }
+  const prev = sel.value;
+  sel.innerHTML = sorted.map(r=>`<option value="${r.id}">Кв. ${r.apt} (подъезд ${r.entrance}) — ${(r.first||'')+' '+(r.last||'')}</option>`).join('');
+  if(prev && sorted.find(r=>r.id===prev)) sel.value = prev;
+}
+
+function activeResidentForPayments(){
+  if(isAdmin()){
+    const id = document.getElementById('paySelect').value;
+    return data.residents.find(x=>x.id===id) || null;
+  }
+  return currentResident();
+}
+
+function renderPayments(){
+  const box = document.getElementById('payDetails');
+  const r = activeResidentForPayments();
+  if(!r){ box.innerHTML = isAdmin() ? '' : '<div class="empty">Данные не найдены.</div>'; return; }
+  const payments = (r.payments||[]).slice().sort((a,b)=> new Date(b.date)-new Date(a.date));
+  const rows = payments.length
+    ? payments.map(p=>`<tr><td>${fmtDate(p.date)}</td><td>${fmtMoney(p.amount)}</td><td>${p.comment||''}</td>
+        <td>${isAdmin()?`<button class="btn small danger" onclick="deletePayment('${r.id}','${p.id}')">✕</button>`:''}</td></tr>`).join('')
+    : `<tr><td colspan="4" class="empty">Платежей пока нет.</td></tr>`;
+  box.innerHTML = `
+    <div class="summary-line"><span>${(r.first||'')+' '+(r.last||'')}</span><span>${r.phone||''}</span></div>
+    <div class="summary-line"><span>Текущий долг</span><span style="color:${r.debt>0?'var(--red)':'var(--green)'}">${fmtMoney(r.debt)}</span></div>
+    <h3>История оплат</h3>
+    <table><thead><tr><th>Дата</th><th>Сумма</th><th>Комментарий</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    ${isAdmin() ? `
+      <div class="row" style="margin-top:10px">
+        <button class="btn secondary" onclick="openPaymentModal('${r.id}')">+ Записать оплату</button>
+        <button class="btn" onclick="openInvoiceModal('${r.id}')">Выставить счёт (QR)</button>
+      </div>` : ''}
+  `;
+}
+
+function openPaymentModal(residentId){
+  if(!isAdmin()) return;
+  document.getElementById('paymentResidentId').value = residentId;
+  document.getElementById('pDate').value = new Date().toISOString().slice(0,10);
+  document.getElementById('pAmount').value='';
+  document.getElementById('pComment').value='';
+  document.getElementById('paymentModal').classList.add('active');
+}
+
+function savePayment(){
+  if(!isAdmin()) return;
+  const residentId = document.getElementById('paymentResidentId').value;
+  const r = data.residents.find(x=>x.id===residentId);
+  if(!r) return;
+  const amount = parseFloat(document.getElementById('pAmount').value);
+  if(!amount || amount<=0){ alert('Укажите сумму оплаты'); return; }
+  const date = document.getElementById('pDate').value || new Date().toISOString().slice(0,10);
+  const comment = document.getElementById('pComment').value.trim();
+  r.payments = r.payments || [];
+  r.payments.push({ id: uid(), date, amount, comment });
+  r.debt = Math.max(0, (r.debt||0) - amount);
+  save();
+  renderResidents();
+  renderPayments();
+  closeModal('paymentModal');
+}
+
+function deletePayment(residentId, paymentId){
+  if(!isAdmin()) return;
+  const r = data.residents.find(x=>x.id===residentId);
+  if(!r) return;
+  if(!confirm('Удалить запись об оплате? Долг будет пересчитан.')) return;
+  const p = (r.payments||[]).find(x=>x.id===paymentId);
+  if(p){ r.debt = (r.debt||0) + p.amount; }
+  r.payments = (r.payments||[]).filter(x=>x.id!==paymentId);
+  save();
+  renderResidents();
+  renderPayments();
+}
+
+// ---------- INVOICE / QR ----------
+let lastInvoice = null; // holds data for PDF export after QR generation
+
+function openInvoiceModal(residentId){
+  if(!isAdmin()) return;
+  const r = data.residents.find(x=>x.id===residentId);
+  document.getElementById('invResidentId').value = residentId;
+  document.getElementById('invApt').value = r ? r.apt : '';
+  document.getElementById('invOwner').value = r ? ((r.first||'')+' '+(r.last||'')).trim() : '';
+  document.getElementById('invUtilitiesAmount').value = r ? (r.debt || '') : '';
+  document.getElementById('invCleaningAmount').value = '';
+  document.getElementById('invDryerAmount').value = '';
+  document.getElementById('invComment').value = 'Взнос ТСЖ, кв. ' + (r?r.apt:'');
+  document.getElementById('invoiceQrBox').style.display='none';
+  document.getElementById('invoiceQrCanvas').innerHTML='';
+  updateInvoiceTotal();
+  document.getElementById('invoiceModal').classList.add('active');
+}
+
+function updateInvoiceTotal(){
+  const u = parseFloat(document.getElementById('invUtilitiesAmount').value) || 0;
+  const c = parseFloat(document.getElementById('invCleaningAmount').value) || 0;
+  const d = parseFloat(document.getElementById('invDryerAmount').value) || 0;
+  document.getElementById('invTotalLabel').textContent = fmtMoney(u + c + d);
+}
+document.addEventListener('input', e=>{
+  if(e.target && (e.target.id==='invUtilitiesAmount' || e.target.id==='invCleaningAmount' || e.target.id==='invDryerAmount')){
+    updateInvoiceTotal();
+  }
+});
+
+function generateInvoiceQR(){
+  const residentId = document.getElementById('invResidentId').value;
+  const r = data.residents.find(x=>x.id===residentId);
+  if(!r) return;
+  const utilities = parseFloat(document.getElementById('invUtilitiesAmount').value) || 0;
+  const cleaning = parseFloat(document.getElementById('invCleaningAmount').value) || 0;
+  const dryer = parseFloat(document.getElementById('invDryerAmount').value) || 0;
+  const total = utilities + cleaning + dryer;
+  if(total<=0){ alert('Укажите хотя бы одну сумму к оплате'); return; }
+  const owner = document.getElementById('invOwner').value.trim();
+  const comment = document.getElementById('invComment').value.trim();
+
+  lastInvoice = {
+    house: data.house.addr,
+    apt: r.apt,
+    entrance: r.entrance,
+    owner: owner || (r.first||'')+' '+(r.last||''),
+    utilities, cleaning, dryer, total, comment,
+    date: new Date().toISOString().slice(0,10)
+  };
+
+  const payload = JSON.stringify(lastInvoice);
+  const box = document.getElementById('invoiceQrCanvas');
+  box.innerHTML='';
+  new QRCode(box, { text: payload, width:200, height:200, colorDark:'#2b2420', colorLight:'#ffffff' });
+  document.getElementById('invoiceQrText').textContent = `Кв. ${r.apt} · ${owner} · ${fmtMoney(total)}`;
+  document.getElementById('invoiceQrBox').style.display='flex';
+}
+
+function downloadInvoicePdf(){
+  if(!lastInvoice){ alert('Сначала сформируйте счёт.'); return; }
+  if(typeof window.jspdf === 'undefined'){ alert('Библиотека PDF не загрузилась. Проверьте подключение к интернету.'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:'mm', format:'a4' });
+  const inv = lastInvoice;
+  let y = 25;
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(14);
+  doc.text('Счёт на оплату ТСЖ', 20, y); y+=10;
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(11);
+  doc.text(`Дом: ${inv.house || '—'}`, 20, y); y+=7;
+  doc.text(`Квартира: №${inv.apt}, подъезд ${inv.entrance}`, 20, y); y+=7;
+  doc.text(`Хозяин: ${inv.owner || '—'}`, 20, y); y+=7;
+  doc.text(`Дата: ${fmtDate(inv.date)}`, 20, y); y+=10;
+  doc.setFont('helvetica','bold');
+  doc.text('Начисления:', 20, y); y+=8;
+  doc.setFont('helvetica','normal');
+  if(inv.utilities>0){ doc.text(`Коммунальные услуги / взносы ТСЖ: ${fmtMoney(inv.utilities)}`, 20, y); y+=7; }
+  if(inv.cleaning>0){ doc.text(`Уборка подъезда: ${fmtMoney(inv.cleaning)}`, 20, y); y+=7; }
+  if(inv.dryer>0){ doc.text(`Аренда сушилки: ${fmtMoney(inv.dryer)}`, 20, y); y+=7; }
+  if(inv.comment){ doc.text(`Назначение: ${inv.comment}`, 20, y); y+=7; }
+  y+=4;
+  doc.setFont('helvetica','bold');
+  doc.text(`Итого к оплате: ${fmtMoney(inv.total)}`, 20, y); y+=14;
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(9);
+  doc.text('Для оплаты отсканируйте QR-код, предоставленный администратором ТСЖ.', 20, y);
+  doc.save(`schet_kv${inv.apt}.pdf`);
+}
+
+// ---------- NEWS ----------
+function saveNews(){
+  if(!isAdmin()) return;
+  const title = document.getElementById('nTitle').value.trim();
+  const text = document.getElementById('nText').value.trim();
+  if(!title){ alert('Введите заголовок'); return; }
+  data.news.unshift({ id:uid(), title, text, date:new Date().toISOString() });
+  save();
+  renderNews();
+  document.getElementById('nTitle').value='';
+  document.getElementById('nText').value='';
+  closeModal('newsModal');
+}
+function deleteNews(id){
+  if(!isAdmin()) return;
+  if(!confirm('Удалить новость?')) return;
+  data.news = data.news.filter(n=>n.id!==id);
+  save();
+  renderNews();
+}
+function renderNews(){
+  const box = document.getElementById('newsList');
+  if(data.news.length===0){ box.innerHTML = '<div class="empty">Новостей пока нет.</div>'; return; }
+  box.innerHTML = data.news.map(n=>`
+    <div class="news-item">
+      <div class="date">${fmtDate(n.date)}</div>
+      <h4>${n.title}</h4>
+      <div>${(n.text||'').replace(/\n/g,'<br>')}</div>
+      ${isAdmin()?`<button class="btn small danger" onclick="deleteNews('${n.id}')">Удалить</button>`:''}
+    </div>`).join('');
+}
+
+// ---------- ANNOUNCEMENTS (admin + residents can post) ----------
+function saveAnn(){
+  const title = document.getElementById('aTitle').value.trim();
+  const text = document.getElementById('aText').value.trim();
+  const urgent = isAdmin() && document.getElementById('aUrgent').checked;
+  if(!title){ alert('Введите заголовок'); return; }
+  let authorLabel = 'Администрация';
+  let authorResidentId = null;
+  if(!isAdmin()){
+    const r = currentResident();
+    authorLabel = r ? `Кв. ${r.apt}, ${(r.first||'')+' '+(r.last||'')}`.trim() : 'Жилец';
+    authorResidentId = r ? r.id : null;
+  }
+  data.announcements.unshift({ id:uid(), title, text, urgent, date:new Date().toISOString(), authorLabel, authorResidentId, byAdmin:isAdmin() });
+  save();
+  renderAnn();
+  document.getElementById('aTitle').value='';
+  document.getElementById('aText').value='';
+  if(document.getElementById('aUrgent')) document.getElementById('aUrgent').checked=false;
+  closeModal('annModal');
+}
+function canDeleteAnn(a){
+  if(isAdmin()) return true;
+  const r = currentResident();
+  return r && a.authorResidentId === r.id;
+}
+function deleteAnn(id){
+  const a = data.announcements.find(x=>x.id===id);
+  if(!a || !canDeleteAnn(a)) return;
+  if(!confirm('Удалить объявление?')) return;
+  data.announcements = data.announcements.filter(x=>x.id!==id);
+  save();
+  renderAnn();
+}
+function renderAnn(){
+  const box = document.getElementById('annList');
+  if(data.announcements.length===0){ box.innerHTML = '<div class="empty">Объявлений пока нет.</div>'; return; }
+  box.innerHTML = data.announcements.map(a=>`
+    <div class="ann-item ${a.urgent?'urgent':''}">
+      <div class="date">${fmtDate(a.date)} ${a.urgent?'· ВАЖНО':''}</div>
+      <h4>${a.title}</h4>
+      <div>${(a.text||'').replace(/\n/g,'<br>')}</div>
+      <div class="author">${a.authorLabel||'Администрация'}</div>
+      ${canDeleteAnn(a)?`<button class="btn small danger" onclick="deleteAnn('${a.id}')">Удалить</button>`:''}
+    </div>`).join('');
+}
+
+// ---------- CHARTER: CHAIRMAN ----------
+function saveChairman(){
+  if(!isAdmin()) return;
+  data.chairman = {
+    name: document.getElementById('chName').value.trim(),
+    phone: document.getElementById('chPhone').value.trim(),
+    salary: parseFloat(document.getElementById('chSalary').value)||0
+  };
+  save();
+  renderChairman();
+  closeModal('chairmanModal');
+}
+function renderChairman(){
+  const c = data.chairman;
+  const box = document.getElementById('chairmanBlock');
+  if(!c.name){ box.innerHTML='<div class="empty">Председатель не указан.</div>'; return; }
+  const salaryView = isAdmin() ? fmtMoney(c.salary) : '';
+  box.innerHTML = `<div class="staff-row"><span><strong>${c.name}</strong><br><span class="role">Председатель ТСЖ · ${c.phone||'тел. не указан'}</span></span><span>${salaryView}</span></div>`;
+}
+
+// ---------- BOARD MEMBERS / STAFF ----------
+function openMemberModal(type, id){
+  if(!isAdmin()) return;
+  document.getElementById('memberType').value = type;
+  document.getElementById('memberId').value = id||'';
+  const list = type==='board' ? data.boardMembers : data.staff;
+  document.getElementById('memberModalTitle').textContent =
+    (id?'Редактировать ':'Добавить ') + (type==='board' ? 'члена правления' : 'сотрудника');
+  document.getElementById('memSalaryLabel').textContent = type==='staff' ? 'Зарплата (сом/мес)' : 'Зарплата (сом/мес, если есть)';
+  if(id){
+    const m = list.find(x=>x.id===id);
+    document.getElementById('memName').value = m.name;
+    document.getElementById('memRole').value = m.role;
+    document.getElementById('memPhone').value = m.phone;
+    document.getElementById('memSalary').value = m.salary||0;
+    document.getElementById('memberDeleteBtn').style.display='inline-block';
+  }else{
+    document.getElementById('memName').value='';
+    document.getElementById('memRole').value='';
+    document.getElementById('memPhone').value='';
+    document.getElementById('memSalary').value=0;
+    document.getElementById('memberDeleteBtn').style.display='none';
+  }
+  document.getElementById('memberModal').classList.add('active');
+}
+function saveMember(){
+  if(!isAdmin()) return;
+  const type = document.getElementById('memberType').value;
+  const id = document.getElementById('memberId').value;
+  const list = type==='board' ? data.boardMembers : data.staff;
+  const name = document.getElementById('memName').value.trim();
+  if(!name){ alert('Введите ФИО'); return; }
+  const payload = {
+    name,
+    role: document.getElementById('memRole').value.trim(),
+    phone: document.getElementById('memPhone').value.trim(),
+    salary: parseFloat(document.getElementById('memSalary').value)||0
+  };
+  if(id){
+    Object.assign(list.find(x=>x.id===id), payload);
+  }else{
+    payload.id = uid();
+    list.push(payload);
+  }
+  save();
+  renderBoardMembers();
+  renderStaff();
+  closeModal('memberModal');
+}
+function deleteMember(){
+  if(!isAdmin()) return;
+  const type = document.getElementById('memberType').value;
+  const id = document.getElementById('memberId').value;
+  if(!id) return;
+  if(!confirm('Удалить запись?')) return;
+  if(type==='board') data.boardMembers = data.boardMembers.filter(x=>x.id!==id);
+  else data.staff = data.staff.filter(x=>x.id!==id);
+  save();
+  renderBoardMembers();
+  renderStaff();
+  closeModal('memberModal');
+}
+function renderBoardMembers(){
+  const box = document.getElementById('boardMembersBlock');
+  if(data.boardMembers.length===0){ box.innerHTML='<div class="empty">Члены правления не указаны.</div>'; return; }
+  box.innerHTML = data.boardMembers.map(m=>{
+    const clickable = isAdmin() ? `onclick="openMemberModal('board','${m.id}')" style="cursor:pointer"` : '';
+    const salaryView = isAdmin() ? (m.salary?fmtMoney(m.salary):'') : '';
+    return `<div class="staff-row" ${clickable}>
+      <span><strong>${m.name}</strong><br><span class="role">${m.role||'Член правления'} · ${m.phone||'тел. не указан'}</span></span>
+      <span>${salaryView}</span>
+    </div>`;
+  }).join('');
+}
+function renderStaff(){
+  const box = document.getElementById('staffBlock');
+  if(data.staff.length===0){ box.innerHTML='<div class="empty">Сотрудники не указаны.</div>'; return; }
+  box.innerHTML = data.staff.map(m=>{
+    const clickable = isAdmin() ? `onclick="openMemberModal('staff','${m.id}')" style="cursor:pointer"` : '';
+    const salaryView = isAdmin() ? fmtMoney(m.salary) : '';
+    return `<div class="staff-row" ${clickable}>
+      <span><strong>${m.name}</strong><br><span class="role">${m.role||'Сотрудник'} · ${m.phone||'тел. не указан'}</span></span>
+      <span>${salaryView}</span>
+    </div>`;
+  }).join('');
+}
+
+// ---------- CHARTER TEXT ----------
+function saveCharterText(){
+  if(!isAdmin()) return;
+  data.charterText = document.getElementById('charterTextInput').value;
+  save();
+  renderCharterText();
+  closeModal('charterTextModal');
+}
+function renderCharterText(){
+  document.getElementById('charterTextView').textContent = data.charterText || '';
+}
+
+// ---------- CERTIFICATES ----------
+const CERT_LABELS = {
+  flood: 'Акт о залитии квартиры',
+  family: 'Справка о составе семьи',
+  residence: 'Акт о фактическом проживании'
+};
+
+function openCertRequestModal(){
+  if(!currentResident() && !isAdmin()){ return; }
+  document.getElementById('certType').value='flood';
+  document.getElementById('certComment').value='';
+  renderCertExtraFields();
+  document.getElementById('certRequestModal').classList.add('active');
+}
+
+function renderCertExtraFields(){
+  const type = document.getElementById('certType').value;
+  const box = document.getElementById('certExtraFields');
+  if(type==='flood'){
+    box.innerHTML = `
+      <label>Дата залития</label>
+      <input id="certFloodDate" type="date">
+      <label>Откуда произошло залитие (если известно)</label>
+      <input id="certFloodSource" placeholder="например, кв. 25 сверху">
+      <label>Куда обращаются со справкой</label>
+      <input id="certPurpose" placeholder="суд / страховая / оценка ущерба">
+    `;
+  }else if(type==='family'){
+    box.innerHTML = `
+      <label>Куда требуется справка</label>
+      <input id="certPurpose" placeholder="субсидия / пособие / по месту работы">
+      <label>Состав семьи (ФИО и год рождения каждого, по одному на строку)</label>
+      <textarea id="certFamilyList" placeholder="Иванов Иван Иванович, 1980
+Иванова Анна Сергеевна, 1982
+Иванов Пётр Иванович, 2010"></textarea>
+    `;
+  }else if(type==='residence'){
+    box.innerHTML = `
+      <label>Период фактического проживания</label>
+      <div class="row">
+        <div><input id="certResFrom" type="date"></div>
+        <div><input id="certResTo" type="date"></div>
+      </div>
+      <label>Куда требуется справка</label>
+      <input id="certPurpose" placeholder="перерасчёт / суд / нотариус">
+    `;
+  }
+}
+
+function submitCertRequest(){
+  const r = isAdmin() ? null : currentResident();
+  if(!isAdmin() && !r){ alert('Не удалось определить квартиру.'); return; }
+  const type = document.getElementById('certType').value;
+  const comment = document.getElementById('certComment').value.trim();
+  const extra = {};
+  if(type==='flood'){
+    extra.floodDate = document.getElementById('certFloodDate').value;
+    extra.floodSource = document.getElementById('certFloodSource').value.trim();
+    extra.purpose = document.getElementById('certPurpose').value.trim();
+  }else if(type==='family'){
+    extra.purpose = document.getElementById('certPurpose').value.trim();
+    extra.familyList = document.getElementById('certFamilyList').value.trim();
+  }else if(type==='residence'){
+    extra.resFrom = document.getElementById('certResFrom').value;
+    extra.resTo = document.getElementById('certResTo').value;
+    extra.purpose = document.getElementById('certPurpose').value.trim();
+  }
+  data.certificates.unshift({
+    id: uid(),
+    type,
+    extra,
+    comment,
+    residentId: r ? r.id : null,
+    aptLabel: r ? `Кв. ${r.apt}, подъезд ${r.entrance}` : 'Администратор',
+    requesterName: r ? ((r.first||'')+' '+(r.last||'')).trim() : 'Администратор',
+    status: 'new', // new -> issued
+    date: new Date().toISOString(),
+    generatedText: ''
+  });
+  save();
+  renderCertLists();
+  closeModal('certRequestModal');
+}
+
+function renderCertLists(){
+  const mineBox = document.getElementById('myCertList');
+  const allBox = document.getElementById('allCertList');
+  const r = currentResident();
+
+  let mine = [];
+  if(isAdmin()){
+    mine = []; // admin doesn't have a "my apartment", show nothing in "Мои заявки"
+  }else if(r){
+    mine = data.certificates.filter(c=>c.residentId===r.id);
+  }
+  mineBox.innerHTML = mine.length ? mine.map(c=>certCardHtml(c,false)).join('') : '<div class="empty">У вас пока нет заявок.</div>';
+
+  if(isAdmin()){
+    const all = data.certificates;
+    allBox.innerHTML = all.length ? all.map(c=>certCardHtml(c,true)).join('') : '<div class="empty">Заявок пока нет.</div>';
+  }
+}
+
+function certCardHtml(c, adminView){
+  const statusLabel = c.status==='issued' ? 'Выдана' : 'Новая заявка';
+  const statusColor = c.status==='issued' ? 'var(--green)' : 'var(--gold)';
+  const residentDownload = (!adminView && c.status==='issued' && c.generatedText)
+    ? `<button class="btn small" onclick="downloadIssuedCertPdf('${c.id}')">Скачать PDF</button>` : '';
+  return `<div class="ann-item">
+    <div class="date">${fmtDate(c.date)} · <span style="color:${statusColor};font-weight:700">${statusLabel}</span></div>
+    <h4>${CERT_LABELS[c.type]||c.type}</h4>
+    <div class="author">${c.aptLabel} ${c.requesterName?('· '+c.requesterName):''}</div>
+    ${c.comment ? `<div style="margin-top:4px;font-size:.88rem">${c.comment}</div>` : ''}
+    ${adminView ? `<button class="btn small" onclick="openCertGenerateModal('${c.id}')">Сформировать текст</button>
+      <button class="btn small danger" onclick="deleteCertRequest('${c.id}')">Удалить заявку</button>` : residentDownload}
+  </div>`;
+}
+
+function downloadIssuedCertPdf(id){
+  const c = data.certificates.find(x=>x.id===id);
+  if(!c || !c.generatedText){ alert('Текст справки ещё не готов.'); return; }
+  if(typeof window.jspdf === 'undefined'){ alert('Библиотека PDF не загрузилась. Проверьте подключение к интернету.'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:'mm', format:'a4' });
+  const marginLeft = 20, marginTop = 25, maxWidth = 170, lineHeight = 6;
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(11);
+  const lines = doc.splitTextToSize(c.generatedText, maxWidth);
+  let y = marginTop;
+  const pageHeight = doc.internal.pageSize.getHeight();
+  lines.forEach(line=>{
+    if(y > pageHeight - 20){ doc.addPage(); y = marginTop; }
+    doc.text(line, marginLeft, y);
+    y += lineHeight;
+  });
+  doc.save('spravka_' + CERT_LABELS[c.type].replace(/\s+/g,'_') + '.pdf');
+}
+
+function deleteCertRequest(id){
+  if(!isAdmin()) return;
+  if(!confirm('Удалить заявку на справку?')) return;
+  data.certificates = data.certificates.filter(c=>c.id!==id);
+  save();
+  renderCertLists();
+}
+
+function buildCertText(c){
+  const house = data.house.addr || '[адрес дома не указан]';
+  const today = new Date().toLocaleDateString('ru-RU');
+  const r = data.residents.find(x=>x.id===c.residentId);
+  const fio = c.requesterName || '[ФИО не указано]';
+  const apt = r ? r.apt : '[№]';
+  const chairman = data.chairman.name || '[ФИО председателя]';
+
+  if(c.type==='flood'){
+    return `АКТ
+о залитии жилого помещения
+
+Дом: ${house}
+Квартира: №${apt}
+Дата составления акта: ${today}
+Дата залития: ${fmtDate(c.extra.floodDate) || '[не указана]'}
+
+Настоящий акт составлен товариществом собственников жилья в том, что в квартире №${apt} произошло залитие.
+Предположительный источник залития: ${c.extra.floodSource || '[не установлен]'}.
+
+Дополнительные сведения: ${c.comment || '—'}
+
+Акт составлен для предъявления: ${c.extra.purpose || '[цель не указана]'}.
+
+Председатель ТСЖ: ${chairman}
+Подпись: _____________________
+Дата: ${today}`;
+  }
+
+  if(c.type==='family'){
+    const list = (c.extra.familyList || '').split('\n').filter(Boolean);
+    const listText = list.length
+      ? list.map((l,i)=>`${i+1}. ${l}`).join('\n')
+      : '[состав семьи не указан]';
+    return `СПРАВКА
+о составе семьи
+
+Дом: ${house}
+Квартира: №${apt}
+Заявитель: ${fio}
+Дата выдачи: ${today}
+
+Настоящая справка подтверждает, что по адресу: ${house}, кв. №${apt}, проживает(ют) следующие лица:
+${listText}
+
+Справка выдана для предъявления: ${c.extra.purpose || '[цель не указана]'}.
+
+Председатель ТСЖ: ${chairman}
+Подпись: _____________________
+Дата: ${today}`;
+  }
+
+  if(c.type==='residence'){
+    return `АКТ
+о фактическом проживании
+
+Дом: ${house}
+Квартира: №${apt}
+Заявитель: ${fio}
+Дата составления: ${today}
+
+Настоящим актом ТСЖ подтверждает, что ${fio} фактически проживает(л) по адресу: ${house}, кв. №${apt}
+в период с ${fmtDate(c.extra.resFrom) || '[дата начала]'} по ${fmtDate(c.extra.resTo) || 'настоящее время'}.
+
+Акт составлен для предъявления: ${c.extra.purpose || '[цель не указана]'}.
+
+Председатель ТСЖ: ${chairman}
+Подпись: _____________________
+Дата: ${today}`;
+  }
+
+  return '[неизвестный тип справки]';
+}
+
+function openCertGenerateModal(id){
+  if(!isAdmin()) return;
+  const c = data.certificates.find(x=>x.id===id);
+  if(!c) return;
+  document.getElementById('certGenId').value = id;
+  document.getElementById('certGenText').value = c.generatedText || buildCertText(c);
+  document.getElementById('certGenerateModal').classList.add('active');
+}
+
+function copyCertText(){
+  const ta = document.getElementById('certGenText');
+  ta.select();
+  document.execCommand('copy');
+  alert('Текст скопирован.');
+}
+
+function downloadCertPdf(){
+  if(typeof window.jspdf === 'undefined'){ alert('Библиотека PDF не загрузилась. Проверьте подключение к интернету.'); return; }
+  const id = document.getElementById('certGenId').value;
+  const c = data.certificates.find(x=>x.id===id);
+  const text = document.getElementById('certGenText').value;
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:'mm', format:'a4' });
+  const marginLeft = 20;
+  const marginTop = 25;
+  const maxWidth = 170;
+  doc.setFont('helvetica','normal');
+  doc.setFontSize(11);
+  const lines = doc.splitTextToSize(text, maxWidth);
+  let y = marginTop;
+  const lineHeight = 6;
+  const pageHeight = doc.internal.pageSize.getHeight();
+  lines.forEach(line=>{
+    if(y > pageHeight - 20){
+      doc.addPage();
+      y = marginTop;
+    }
+    doc.text(line, marginLeft, y);
+    y += lineHeight;
+  });
+  const fname = 'spravka_' + (c ? CERT_LABELS[c.type] : 'document').replace(/\s+/g,'_') + '.pdf';
+  doc.save(fname);
+}
+
+function markCertIssued(){
+  if(!isAdmin()) return;
+  const id = document.getElementById('certGenId').value;
+  const c = data.certificates.find(x=>x.id===id);
+  if(!c) return;
+  c.generatedText = document.getElementById('certGenText').value;
+  c.status = 'issued';
+  save();
+  renderCertLists();
+  closeModal('certGenerateModal');
+}
+
+// ---------- HOUSE PLOT BOUNDARIES ----------
+function savePlotText(){
+  if(!isAdmin()) return;
+  data.plot.description = document.getElementById('plotTextInput').value;
+  save();
+  renderPlot();
+  closeModal('plotTextModal');
+}
+
+function uploadPlotImage(event){
+  if(!isAdmin()) return;
+  const file = event.target.files[0];
+  if(!file) return;
+  if(file.size > 4*1024*1024){ alert('Файл слишком большой (макс. 4 МБ).'); return; }
+  const reader = new FileReader();
+  reader.onload = function(e){
+    data.plot.imageData = e.target.result;
+    save();
+    renderPlot();
+  };
+  reader.readAsDataURL(file);
+  event.target.value = '';
+}
+
+function renderPlot(){
+  document.getElementById('plotDescView').textContent = data.plot.description || 'Описание границ участка пока не добавлено.';
+  const imgBox = document.getElementById('plotImageView');
+  if(data.plot.imageData){
+    imgBox.innerHTML = `<img src="${data.plot.imageData}" style="max-width:100%;border:1px solid var(--line);border-radius:6px;">`;
+  }else{
+    imgBox.innerHTML = '<div class="empty">План / схема участка пока не загружены.</div>';
+  }
+}
+
+// ---------- DEBT LIST (visible to all, amounts only) ----------
+function renderDebtList(){
+  const box = document.getElementById('debtList');
+  const note = document.getElementById('debtListNote');
+  note.textContent = isAdmin()
+    ? 'Список долгов по всем квартирам.'
+    : 'Видны номера квартир и суммы долга. Имена жильцов скрыты.';
+  const sorted = [...data.residents].sort((a,b)=> a.entrance-b.entrance || a.apt-b.apt);
+  if(sorted.length===0){ box.innerHTML = '<div class="empty">Жильцы пока не добавлены.</div>'; return; }
+  box.innerHTML = `<table><thead><tr><th>Подъезд</th><th>Квартира</th><th>Долг</th></tr></thead><tbody>
+    ${sorted.map(r=>`<tr><td>${r.entrance}</td><td>№${r.apt}</td><td style="color:${r.debt>0?'var(--red)':'var(--green)'};font-weight:700">${fmtMoney(r.debt)}</td></tr>`).join('')}
+  </tbody></table>`;
+}
+
+// ---------- BULK INVOICE (применяется ко всем квартирам) ----------
+function applyBulkInvoice(){
+  if(!isAdmin()) return;
+  const amount = parseFloat(document.getElementById('bulkAmount').value);
+  const comment = document.getElementById('bulkComment').value.trim() || 'Общий взнос';
+  if(!amount || amount<=0){ alert('Укажите сумму'); return; }
+  if(data.residents.length===0){ alert('Нет жильцов для начисления'); return; }
+  if(!confirm(`Начислить ${fmtMoney(amount)} каждой из ${data.residents.length} квартир (${comment})?`)) return;
+  data.residents.forEach(r=>{
+    r.debt = (r.debt||0) + amount;
+  });
+  save();
+  renderResidents();
+  renderDebtList();
+  renderPayments();
+  document.getElementById('bulkAmount').value='';
+  document.getElementById('bulkComment').value='';
+  alert('Начисление выполнено для всех квартир.');
+}
+
+// ---------- CASHBOX ----------
+function totalIncome(){
+  let sum = 0;
+  data.residents.forEach(r=>{
+    (r.payments||[]).forEach(p=>{ sum += (p.amount||0); });
+  });
+  return sum;
+}
+function totalExpense(){
+  let sum = 0;
+  data.expenses.forEach(e=>{ sum += (e.amount||0); });
+  // зарплаты считаются постоянным расходом из штата (за месяц)
+  sum += (data.chairman.salary||0);
+  data.boardMembers.forEach(m=>{ sum += (m.salary||0); });
+  data.staff.forEach(m=>{ sum += (m.salary||0); });
+  return sum;
+}
+function renderCashbox(){
+  const income = totalIncome();
+  const expense = totalExpense();
+  document.getElementById('cashIncome').textContent = fmtMoney(income);
+  document.getElementById('cashExpense').textContent = fmtMoney(expense);
+  const balance = income - expense;
+  const balEl = document.getElementById('cashBalance');
+  balEl.textContent = fmtMoney(balance);
+  balEl.style.color = balance >= 0 ? 'var(--green)' : 'var(--red)';
+
+  // expenses table (admin: editable, resident: readonly)
+  const sorted = [...data.expenses].sort((a,b)=> new Date(b.date)-new Date(a.date));
+  const rowsAdmin = sorted.length ? sorted.map(e=>`<tr><td>${fmtDate(e.date)}</td><td>${e.title}</td><td>${fmtMoney(e.amount)}</td>
+    <td><button class="btn small danger" onclick="deleteExpense('${e.id}')">✕</button></td></tr>`).join('')
+    : `<tr><td colspan="4" class="empty">Расходов пока нет.</td></tr>`;
+  document.getElementById('expenseTableBody').innerHTML = rowsAdmin;
+
+  const expReadonlyBox = document.getElementById('expenseListReadonly');
+  if(!isAdmin()){
+    expReadonlyBox.style.display = 'block';
+    const rowsReadonly = sorted.length ? sorted.map(e=>`<tr><td>${fmtDate(e.date)}</td><td>${e.title}</td><td>${fmtMoney(e.amount)}</td></tr>`).join('')
+      : `<tr><td colspan="3" class="empty">Расходов пока нет.</td></tr>`;
+    document.getElementById('expenseTableBodyReadonly').innerHTML = rowsReadonly;
+  }else{
+    expReadonlyBox.style.display = 'none';
+  }
+}
+function addExpense(){
+  if(!isAdmin()) return;
+  const title = document.getElementById('expTitle').value.trim();
+  const amount = parseFloat(document.getElementById('expAmount').value);
+  const date = document.getElementById('expDate').value || new Date().toISOString().slice(0,10);
+  if(!title || !amount || amount<=0){ alert('Заполните статью расхода и сумму'); return; }
+  data.expenses.unshift({ id:uid(), title, amount, date });
+  save();
+  renderCashbox();
+  document.getElementById('expTitle').value='';
+  document.getElementById('expAmount').value='';
+  document.getElementById('expDate').value='';
+}
+function deleteExpense(id){
+  if(!isAdmin()) return;
+  if(!confirm('Удалить расход?')) return;
+  data.expenses = data.expenses.filter(e=>e.id!==id);
+  save();
+  renderCashbox();
+}
+
+// ---------- NOTIFICATIONS (urgent news / announcements) ----------
+function getSeenKey(){
+  return 'tsj_seen_' + (session ? (session.role==='admin' ? 'admin' : session.residentId) : 'anon');
+}
+function getSeen(){
+  try{ return JSON.parse(localStorage.getItem(getSeenKey())||'{"news":[],"ann":[]}'); }
+  catch(e){ return {news:[],ann:[]}; }
+}
+function setSeen(seen){
+  localStorage.setItem(getSeenKey(), JSON.stringify(seen));
+}
+function renderNotifBadges(){
+  if(!session) return;
+  const seen = getSeen();
+  const unseenNews = data.news.filter(n=>!seen.news.includes(n.id)).length;
+  const unseenAnn = data.announcements.filter(a=>a.urgent && !seen.ann.includes(a.id)).length;
+  const newsBadge = document.getElementById('newsBadge');
+  const boardBadge = document.getElementById('boardBadge');
+  if(unseenNews>0){ newsBadge.textContent = unseenNews; newsBadge.style.display='inline-block'; }
+  else{ newsBadge.style.display='none'; }
+  if(unseenAnn>0){ boardBadge.textContent = unseenAnn; boardBadge.style.display='inline-block'; }
+  else{ boardBadge.style.display='none'; }
+}
+function markNewsSeen(){
+  const seen = getSeen();
+  seen.news = data.news.map(n=>n.id);
+  setSeen(seen);
+  renderNotifBadges();
+}
+function markAnnSeen(){
+  const seen = getSeen();
+  seen.ann = data.announcements.filter(a=>a.urgent).map(a=>a.id);
+  setSeen(seen);
+  renderNotifBadges();
+}
+
+// ---------- INIT ----------
+function renderAll(){
+  renderHouse();
+  renderResidents();
+  renderPaySelect();
+  renderPayments();
+  renderNews();
+  renderAnn();
+  renderChairman();
+  renderBoardMembers();
+  renderStaff();
+  renderCharterText();
+  renderCertLists();
+  renderPlot();
+  renderDebtList();
+  renderCashbox();
+  renderNotifBadges();
+}
+</script>
+
+</body>
+</html>
